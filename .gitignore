@@ -1,0 +1,29 @@
+# AntiGravity Standards
+AGENTS.md
+.agent/skills/
+
+# Environments
+.env*
+!.env.example
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Production
+build/
+dist/
+.next/
+out/
+
+# Misc
+.DS_Store
+*.pem
+
+# IDEs
+.vscode/
+.idea/
