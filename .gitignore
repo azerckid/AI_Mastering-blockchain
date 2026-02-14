@@ -1,29 +1,44 @@
-# AntiGravity Standards
+# AntiGravity Standards (Local-only, do not commit)
 AGENTS.md
-.agent/skills/
+CLAUDE.md
+.agent/
+.claude/
+.cursor/
 
-# Environments
-.env*
-!.env.example
-
-# Dependencies
-node_modules/
-.pnp
-.pnp.js
-
-# Testing
-coverage/
-
-# Production
-build/
-dist/
-.next/
-out/
-
-# Misc
+# IDEs & OS
+.vscode/
+.idea/
 .DS_Store
 *.pem
 
-# IDEs
-.vscode/
-.idea/
+# Data (Sensitive & Copyrighted)
+data/
+**/data/
+
+# Environments (Sensitive)
+**/.env
+**/.env.local
+**/.env.development
+**/.env.production
+!.env.example
+!**/env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+.pnp
+.pnp.js
+
+# Next.js / Build Artifacts
+.next/
+**/ .next/
+out/
+**/out/
+build/
+**/build/
+dist/
+**/dist/
+
+# Testing
+coverage/
+**/coverage/
