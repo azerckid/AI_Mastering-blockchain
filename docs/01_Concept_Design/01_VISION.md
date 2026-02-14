@@ -1,5 +1,12 @@
 # 01_VISION: Mastering Bitcoin RAG System
 
+- **Created**: 2026-02-14 00:00
+- **Last Updated**: 2026-02-14 00:00
+- **Status**: Draft
+- **Related Documents**: [01_ARCHITECTURE.md](../03_Technical_Specs/01_ARCHITECTURE.md)
+
+---
+
 ## 1. 개요
 '마스터링 비트코인(Mastering Bitcoin)' 시리즈의 지식을 기반으로 한 AI 지능형 검색 및 질의응답 시스템(RAG)입니다.
 
@@ -15,8 +22,3 @@
 - **챕터 퀴즈 제너레이터**: 특정 챕터 선택 시 AI가 핵심 내용을 요약하고 객관식/주관식 문제를 생성.
 - **출처 표기**: 답변 및 문제의 근거가 되는 책의 판본과 페이지 정보를 명확히 제시.
 - **개인화된 학습 기록**: 퀴즈 결과 및 채팅 내역을 SQLite(Turso)에 저장.
-
-## 4. 메타데이터
-- **Created**: 2026-02-14
-- **Status**: Draft
-- **Related Documents**: [01_ARCHITECTURE.md](../03_Technical_Specs/01_ARCHITECTURE.md)

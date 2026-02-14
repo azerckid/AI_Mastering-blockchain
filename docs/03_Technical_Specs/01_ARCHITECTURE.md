@@ -1,5 +1,11 @@
 # 01_ARCHITECTURE: Technical Specs & DB Schema
 
+- **Created**: 2026-02-14 00:00
+- **Last Updated**: 2026-02-14 00:00
+- **Status**: Planning
+
+---
+
 ## 1. Technology Stack
 - **Framework**: Next.js 15+ (App Router)
 - **Database**: Turso (libSQL) - Support for Vector Search
@@ -69,8 +75,3 @@
 - `content`: text
 - `sources`: text (JSON array of source references)
 - `created_at`: integer
-
-## 4. 메타데이터
-- **Created**: 2026-02-14
-- **Last Updated**: 2026-02-14
-- **Status**: Planning
