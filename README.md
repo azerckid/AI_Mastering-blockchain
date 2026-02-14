@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mastering Bitcoin RAG
 
-## Getting Started
+마스터링 비트코인(Mastering Bitcoin) 시리즈 기반 AI 지능형 검색 및 질의응답 시스템(RAG). 비전 및 기능 범위는 [docs/01_Concept_Design/01_VISION.md](docs/01_Concept_Design/01_VISION.md) 참고.
 
-First, run the development server:
+## 프로젝트 구조 (Monorepo)
+
+- **루트**: 문서(docs/), 규칙(AGENTS.md), 루트용 package.json(스크립트 위임)
+- **App Directory**: `web/` — Next.js 앱 소스 및 의존성
+
+## 실행 방법
+
+루트에서 실행 (권장):
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+또는 `web/`에서 직접:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cd web && npm install --legacy-peer-deps && npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+브라우저에서 [http://localhost:3000](http://localhost:3000) 접속.
 
-## Learn More
+## 빌드 및 배포
 
-To learn more about Next.js, take a look at the following resources:
+- **빌드**: 루트에서 `npm run build` 또는 `cd web && npm run build`
+- **배포**: 배포 서비스에서 Root Directory를 **`web`**으로 지정하거나, Root를 루트로 두고 Build Command를 `cd web && npm run build`, Output Directory를 `web/.next`로 설정
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 문서
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 컨셉/비전: `docs/01_Concept_Design/`
+- UI 스크린: `docs/02_UI_Screens/`
+- 기술 명세: `docs/03_Technical_Specs/`
+- 백로그/진행: `docs/04_Logic_Progress/`
+- QA/검증: `docs/05_QA_Validation/`
