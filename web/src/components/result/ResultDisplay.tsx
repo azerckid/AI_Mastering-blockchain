@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { OmniSearchResult } from "@/app/actions/search";
 import type { QuizItem } from "@/lib/quiz";
+import type { StructuredSummary } from "@/lib/summary";
 import { DiagramView } from "./DiagramView";
 
 function QuizBlock({
@@ -61,6 +64,75 @@ function QuizBlock({
     );
 }
 
+function SectionAccordion({ heading, content }: { heading: string; content: string }) {
+    const [open, setOpen] = useState(false);
+    return (
+        <div className="border border-muted/50 rounded-xl overflow-hidden">
+            <button
+                type="button"
+                className="w-full flex items-center justify-between p-4 text-left hover:bg-muted/10 transition-colors"
+                onClick={() => setOpen((v) => !v)}
+            >
+                <span className="font-semibold text-foreground text-sm">{heading}</span>
+                <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-200", open && "rotate-180")} />
+            </button>
+            {open && (
+                <div className="px-4 pb-4 text-sm leading-relaxed text-foreground/80 border-t border-muted/30 pt-3">
+                    {content}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function StructuredSummaryView({ structured }: { structured: StructuredSummary }) {
+    return (
+        <div className="space-y-6">
+            {/* Overview */}
+            <div className="rounded-xl bg-primary/5 p-5">
+                <p className="text-[10px] font-black text-primary uppercase tracking-[0.15em] mb-2">Overview</p>
+                <p className="text-foreground leading-relaxed font-medium">{structured.overview}</p>
+            </div>
+
+            {/* Key Concepts */}
+            <div>
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.15em] mb-3">Key Concepts</p>
+                <div className="space-y-2">
+                    {structured.keyConcepts.map((c, i) => (
+                        <div key={i} className="flex gap-3 items-start">
+                            <Badge variant="secondary" className="shrink-0 mt-0.5 font-bold text-xs">{c.term}</Badge>
+                            <span className="text-sm text-foreground/80 leading-relaxed">{c.definition}</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Sections */}
+            <div>
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.15em] mb-3">Sections</p>
+                <div className="space-y-2">
+                    {structured.sections.map((sec, i) => (
+                        <SectionAccordion key={i} heading={sec.heading} content={sec.content} />
+                    ))}
+                </div>
+            </div>
+
+            {/* Study Points */}
+            <div>
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.15em] mb-3">Study Points</p>
+                <ol className="space-y-2 list-none">
+                    {structured.studyPoints.map((pt, i) => (
+                        <li key={i} className="flex gap-3 items-start text-sm">
+                            <span className="shrink-0 size-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                            <span className="text-foreground/80 leading-relaxed pt-0.5">{pt}</span>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        </div>
+    );
+}
+
 interface ResultDisplayProps {
     results: OmniSearchResult | null;
     isPending: boolean;
@@ -68,10 +140,6 @@ interface ResultDisplayProps {
 
 export function ResultDisplay({ results, isPending }: ResultDisplayProps) {
     const [selectedByIndex, setSelectedByIndex] = useState<Record<number, string>>({});
-
-    useEffect(() => {
-        setSelectedByIndex({});
-    }, [results]);
 
     if (isPending) {
         return (
@@ -115,15 +183,15 @@ export function ResultDisplay({ results, isPending }: ResultDisplayProps) {
                                 {results.type === "answer"
                                     ? "AI Analysis"
                                     : results.type === "summary"
-                                      ? "Chapter Summary"
-                                      : "Quiz Generator"}
+                                        ? "Chapter Summary"
+                                        : "Quiz Generator"}
                             </Badge>
                             <span className="text-sm font-bold text-muted-foreground uppercase tracking-tight opacity-70">
                                 {results.type === "answer"
                                     ? "Verified Context"
                                     : results.type === "summary"
-                                      ? "챕터 요약"
-                                      : "Practice Mode"}
+                                        ? "챕터 요약"
+                                        : "Practice Mode"}
                             </span>
                         </div>
                     </div>
@@ -146,15 +214,34 @@ export function ResultDisplay({ results, isPending }: ResultDisplayProps) {
                         </p>
                     )}
                     {results.type === "summary" && results.data && (
-                        <div className="space-y-4">
+                        <div className="space-y-6">
                             <p className="text-sm font-bold text-muted-foreground">
                                 Ch.{results.data.chapterNumber} {results.data.chapterTitle}
                             </p>
-                            <div className="prose prose-slate max-w-none prose-p:leading-relaxed prose-headings:tracking-tight prose-strong:text-primary">
-                                <div className="text-foreground whitespace-pre-wrap leading-relaxed font-medium">
-                                    {results.data.summary}
+                            {results.data.structured ? (
+                                <StructuredSummaryView structured={results.data.structured} />
+                            ) : (
+                                <div className="prose prose-slate max-w-none prose-p:leading-relaxed prose-headings:tracking-tight prose-strong:text-primary">
+                                    <div className="text-foreground whitespace-pre-wrap leading-relaxed font-medium">
+                                        {results.data.summary}
+                                    </div>
                                 </div>
-                            </div>
+                            )}
+                            {results.data.diagrams && results.data.diagrams.length > 0 && (
+                                <div className="pt-6 border-t border-muted/50 grid grid-cols-1 gap-8">
+                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-2 opacity-70">
+                                        Chapter Diagrams
+                                    </p>
+                                    {results.data.diagrams.map((d, idx) => (
+                                        <DiagramView
+                                            key={idx}
+                                            imagePath={d.imageUrl}
+                                            description={d.caption || ""}
+                                            title={`Ch.${results.data!.chapterNumber} p.${d.pageNumber}`}
+                                        />
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     )}
 

@@ -28,7 +28,7 @@ export function OmniSearchInput({ query, setQuery, onSearch, isPending }: OmniSe
                 />
                 <Button
                     disabled={isPending}
-                    className="absolute right-2 top-2 bottom-2 h-auto px-6 rounded-xl font-bold tracking-tight shadow-md hover:translate-y-[-1px] active:translate-y-[0px] transition-all"
+                    className="absolute right-2 top-2 bottom-2 h-auto px-6 rounded-xl font-bold tracking-tight shadow-md hover:-translate-y-px active:translate-y-0 transition-all"
                     type="submit"
                 >
                     {isPending ? "Analysing..." : "Omni-Search"}
