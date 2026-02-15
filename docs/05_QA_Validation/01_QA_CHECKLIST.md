@@ -1,8 +1,7 @@
 # 01_QA_CHECKLIST: QA 및 검증 체크리스트
-
-- **Created**: 2026-02-14 00:00
-- **Last Updated**: 2026-02-14 00:00
-- **Status**: Draft (목차/초안)
+> Created: 2026-02-14 00:00
+> Last Updated: 2026-02-15 22:30
+> Status: Draft (목차/초안)
 
 ---
 

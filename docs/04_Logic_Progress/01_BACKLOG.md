@@ -1,6 +1,6 @@
 # 01_BACKLOG: Mastering Bitcoin RAG Implementation
 > Created: 2026-02-14 00:00
-> Last Updated: 2026-02-15 19:30
+> Last Updated: 2026-02-16
 > Status: Confirmed (Study Group Optimized)
 
 ---
@@ -31,9 +31,14 @@
 - [x] Multi-platform Responsive Layout (Vercel deployment readiness)
 
 ## Phase 4: QA & Study Group Validation
+- [x] LangGraph 오케스트레이션 적용 (03_LANGGRAPH_ORCHESTRATION 설계 구현 후 runOmniSearch 연동)
 - [ ] 3판 기준 정확성 검증 (Taproot, SegWit 등 주요 개념)
 - [ ] End-to-End User Journey Test (Search-to-Quiz flow)
 - [ ] Vercel Production Deployment & Final Validation
+
+## Phase 5: UX & Answer Presentation (Planned)
+- [ ] 스트리밍 응답을 위해 Vercel AI SDK 적용
+- [ ] 답변 본문 스타일링을 Tailwind로 통일 (prose 등)
 
 ## 5. Related Documents
 - **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 비전

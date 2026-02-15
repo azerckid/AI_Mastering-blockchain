@@ -1,7 +1,7 @@
 # 02_DIAGRAM_IMAGES: 다이어그램 이미지 및 Cloudinary
 
 > Created: 2026-02-15 22:00
-> Last Updated: 2026-02-15 22:10
+> Last Updated: 2026-02-15 22:30
 > Status: Draft
 
 ---
@@ -17,7 +17,7 @@
   - **PDF에서 이미지 바이너리를 추출하는 단계는 없습니다.**
 - `seed-diagrams.ts`는 이 카탈로그를 DB에 넣을 때 `image_url`을 **로컬 경로**로 저장합니다.
   - 예: `/diagrams/figure-4-4.png`, `/diagrams/figure-7-3.png`
-- `web/public/diagrams/`에는 **실제 PNG 파일이 없습니다** (폴더만 있고 `.gitkeep`만 존재).
+- **추출 스크립트 실행 전에는** `web/public/diagrams/`에 실제 PNG 파일이 없고 (폴더만 있거나 `.gitkeep`만 존재), 추출 후에는 figure-X-Y.png 등이 채워짐.
 - 따라서 브라우저가 `GET /diagrams/figure-4-4.png` 등을 요청하면 **404**가 나고, Next.js Image는 "The requested resource isn't a valid image"를 로그합니다.
 
 **정리**: DB에는 "Figure 4-4, 7-3 등이 있다"는 **정보**만 있고, **실제 이미지 파일은 아직 없는 상태**가 맞습니다.

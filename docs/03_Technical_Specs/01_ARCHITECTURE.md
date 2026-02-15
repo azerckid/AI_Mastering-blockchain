@@ -86,6 +86,7 @@
 ## 4. Related Documents
 - **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 핵심 가치 및 범위
 - **UI_Screens**: [01_SCREEN_FLOW.md](../02_UI_Screens/01_SCREEN_FLOW.md) - UI 데이터 요구사항 반영
+- **Orchestration**: [03_LANGGRAPH_ORCHESTRATION.md](./03_LANGGRAPH_ORCHESTRATION.md) - 검색/판단/답변·퀴즈 멀티스텝 설계
 - **Logic_Progress**: [01_BACKLOG.md](../04_Logic_Progress/01_BACKLOG.md) - 스키마 구현 작업 계획
 
 
