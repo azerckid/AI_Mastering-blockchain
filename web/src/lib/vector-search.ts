@@ -4,8 +4,8 @@
  */
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { db, client } from "@/db";
-import { diagrams } from "@/db/schema";
-import { inArray } from "drizzle-orm";
+import { chunks, diagrams } from "@/db/schema";
+import { eq, inArray } from "drizzle-orm";
 
 const EMBEDDING_MODEL = "text-embedding-3-small";
 const DEFAULT_DOCUMENT_ID = 1;
@@ -85,6 +85,31 @@ export async function searchChunks(
       distance: r.distance != null ? Number(r.distance) : undefined,
     };
   });
+}
+
+/**
+ * 챕터 ID로 해당 챕터의 모든 다이어그램을 조회합니다.
+ * diagrams JOIN chunks ON chunkId WHERE chunks.chapterId = ?
+ */
+export async function getDiagramsForChapter(chapterId: number): Promise<DiagramRef[]> {
+  const rows = await db
+    .select({
+      chunkId: diagrams.chunkId,
+      imageUrl: diagrams.imageUrl,
+      caption: diagrams.caption,
+      pageNumber: diagrams.pageNumber,
+    })
+    .from(diagrams)
+    .innerJoin(chunks, eq(diagrams.chunkId, chunks.id))
+    .where(eq(chunks.chapterId, chapterId));
+  return rows
+    .filter((r) => r.chunkId != null)
+    .map((r) => ({
+      chunkId: r.chunkId!,
+      imageUrl: r.imageUrl,
+      caption: r.caption,
+      pageNumber: r.pageNumber,
+    }));
 }
 
 /**

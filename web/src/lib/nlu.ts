@@ -1,6 +1,6 @@
 /**
  * NLU Command Parser (Phase 2)
- * LLM 기반 의도 분류: "질문(RAG)" vs "퀴즈 생성"
+ * LLM 기반 의도 분류: "질문(RAG)" vs "퀴즈 생성" vs "챕터 요약"
  */
 import { ChatOpenAI } from "@langchain/openai";
 

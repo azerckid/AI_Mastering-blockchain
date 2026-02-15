@@ -1,12 +1,15 @@
 /**
- * Quiz Generation Logic (Phase 2 - stub)
- * 자연어 명령 기반 챕터별 퀴즈 생성. 실제 LLM 출제는 추후 연동.
+ * Quiz Generation Logic
+ * 챕터별 청크를 컨텍스트로 LLM이 매번 새로 출제. DB 조회 없음.
  */
+import { z } from "zod";
+import { ChatOpenAI } from "@langchain/openai";
 import { db } from "@/db";
-import { quizzes, chapters } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import { chapters, chunks } from "@/db/schema";
+import { eq, and, asc } from "drizzle-orm";
 
-const DEFAULT_DOCUMENT_ID = 1;
+const QUIZ_MODEL = "gpt-4o-mini";
+const MAX_CHAPTER_CHUNKS = 25;
 
 export interface QuizItem {
   question: string;
@@ -24,10 +27,32 @@ export interface GenerateQuizResult {
   message?: string;
 }
 
+const QuizItemSchema = z.object({
+  question: z.string(),
+  answerChoices: z.array(z.string()).min(2).max(6),
+  correctAnswer: z.string(),
+  explanation: z.string().nullable(),
+  difficulty: z.string().default("medium"),
+});
+
+const QuizResponseSchema = z.object({
+  items: z.array(QuizItemSchema),
+});
+
+async function getChapterChunks(chapterId: number): Promise<string> {
+  const rows = await db
+    .select({ content: chunks.content, pageNumber: chunks.pageNumber })
+    .from(chunks)
+    .where(eq(chunks.chapterId, chapterId))
+    .orderBy(asc(chunks.pageNumber), asc(chunks.chunkIndex))
+    .limit(MAX_CHAPTER_CHUNKS);
+
+  return rows.map((r) => `[p.${r.pageNumber}]\n${r.content}`).join("\n\n---\n\n");
+}
+
 /**
- * 챕터 ID로 퀴즈를 생성합니다.
- * 현재는 DB에 이미 저장된 퀴즈가 있으면 반환하고, 없으면 빈 배열 + 안내 메시지 반환.
- * Phase 2 후반에 LLM 기반 출제 로직 연동 예정.
+ * 챕터 ID로 LLM이 해당 챕터 내용을 바탕으로 퀴즈를 새로 생성합니다.
+ * DB의 quizzes 테이블은 사용하지 않습니다.
  */
 export async function generateQuizForChapter(
   chapterId: number,
@@ -44,42 +69,79 @@ export async function generateQuizForChapter(
   }
 
   const ch = chapterRows[0];
-  const existing = await db
-    .select()
-    .from(quizzes)
-    .where(eq(quizzes.chapterId, chapterId))
-    .limit(count);
+  const context = await getChapterChunks(chapterId);
 
-  const items: QuizItem[] = existing.map((q) => {
-    let choices: string[] = [];
-    try {
-      choices = typeof q.answerChoices === "string" ? JSON.parse(q.answerChoices) : (q.answerChoices as string[]) ?? [];
-    } catch {
-      choices = [];
-    }
+  if (!context.trim()) {
     return {
-      question: q.question,
-      answerChoices: choices,
-      correctAnswer: q.correctAnswer,
-      explanation: q.explanation,
-      difficulty: q.difficulty ?? "medium",
+      chapterId: ch.id,
+      chapterNumber: ch.chapterNumber,
+      chapterTitle: ch.title,
+      items: [],
+      message: "이 챕터에 대한 텍스트가 없어 퀴즈를 생성할 수 없습니다.",
     };
+  }
+
+  const systemPrompt = `You are an expert quiz author for "Mastering Bitcoin" (3rd Edition). Generate multiple-choice quiz questions based ONLY on the provided chapter content. All questions, choices, correct answer, and explanation must be in Korean. Output valid JSON only, no markdown.`;
+
+  const userPrompt = `Chapter: ${ch.title} (Ch.${ch.chapterNumber})
+
+Context from the book:
+${context.slice(0, 28000)}
+
+Generate exactly ${Math.min(count, 10)} quiz items. Each item must have:
+- question: string (Korean)
+- answerChoices: array of 4 strings (Korean)
+- correctAnswer: one of the answerChoices exactly
+- explanation: string in Korean, briefly why the answer is correct (nullable ok)
+- difficulty: "easy" | "medium" | "hard"
+
+Respond with JSON: {"items": [ ... ]}`;
+
+  const llm = new ChatOpenAI({
+    model: QUIZ_MODEL,
+    temperature: 0.4,
+    maxTokens: 4000,
   });
+
+  const response = await llm.invoke([
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userPrompt },
+  ]);
+
+  const raw = typeof response.content === "string" ? response.content : String(response.content);
+  const jsonStr = raw.replace(/^```json\s*/i, "").replace(/\s*```\s*$/i, "").trim();
+
+  let parsed: z.infer<typeof QuizResponseSchema>;
+  try {
+    parsed = QuizResponseSchema.parse(JSON.parse(jsonStr));
+  } catch {
+    return {
+      chapterId: ch.id,
+      chapterNumber: ch.chapterNumber,
+      chapterTitle: ch.title,
+      items: [],
+      message: "퀴즈 생성 결과를 파싱하지 못했습니다. 다시 시도해 주세요.",
+    };
+  }
+
+  const items: QuizItem[] = parsed.items.slice(0, count).map((x) => ({
+    question: x.question,
+    answerChoices: x.answerChoices,
+    correctAnswer: x.correctAnswer,
+    explanation: x.explanation ?? null,
+    difficulty: x.difficulty ?? "medium",
+  }));
 
   return {
     chapterId: ch.id,
     chapterNumber: ch.chapterNumber,
     chapterTitle: ch.title,
     items,
-    message:
-      items.length === 0
-        ? "이 챕터에 대한 퀴즈가 아직 생성되지 않았습니다. 퀴즈 생성 로직 연동 후 이용 가능합니다."
-        : undefined,
   };
 }
 
 /**
- * 챕터 번호(document 기준)로 해당 챕터 ID를 조회한 뒤 퀴즈 생성.
+ * 챕터 번호(document 기준)로 해당 챕터 ID를 조회한 뒤 LLM으로 퀴즈 생성.
  */
 export async function generateQuizByChapterNumber(
   documentId: number,

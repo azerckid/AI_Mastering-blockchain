@@ -21,7 +21,7 @@ export interface RAGResult {
   sources: SourceRef[];
 }
 
-const SYSTEM_PROMPT = `You are an expert assistant for "Mastering Bitcoin" (3rd Edition). Answer only from the provided context. If the context does not contain enough information, say so. Cite the source by chapter and page (e.g. "Chapter 3, p.62"). Do not invent facts.`;
+const SYSTEM_PROMPT = `You are an expert assistant for "Mastering Bitcoin" (3rd Edition). Answer only from the provided context, in Korean by default. If the context does not contain enough information, say so in Korean. Cite the source by chapter and page (e.g. "3장 62페이지"). Do not invent facts.`;
 
 function buildContextBlock(chunks: SearchChunkResult[], diagramMap: Map<number, DiagramRef[]>): string {
   return chunks
@@ -95,7 +95,7 @@ export async function generateRAGAnswer(
     { role: "system", content: SYSTEM_PROMPT },
     {
       role: "user",
-      content: `Context from the book:\n\n${context}\n\nQuestion: ${question}\n\nAnswer (cite chapter and page):`,
+      content: `Context from the book:\n\n${context}\n\nQuestion: ${question}\n\nAnswer in Korean (cite chapter and page, e.g. 3장 p.62):`,
     },
   ]);
 

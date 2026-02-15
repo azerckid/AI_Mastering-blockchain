@@ -2,7 +2,6 @@ import { sql } from "drizzle-orm";
 import {
   text,
   integer,
-  blob,
   sqliteTable,
 } from "drizzle-orm/sqlite-core";
 import { customType } from "drizzle-orm/sqlite-core";
@@ -85,43 +84,4 @@ export const diagrams = sqliteTable("diagrams", {
   imageUrl: text("image_url").notNull(),
   caption: text("caption"),
   pageNumber: integer("page_number").notNull(),
-});
-
-/**
- * AI Generated Quizzes
- */
-export const quizzes = sqliteTable("quizzes", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  chapterId: integer("chapter_id")
-    .references(() => chapters.id, { onDelete: "cascade" })
-    .notNull(),
-  question: text("question").notNull(),
-  answerChoices: text("answer_choices").notNull(),
-  correctAnswer: text("correct_answer").notNull(),
-  explanation: text("explanation"),
-  difficulty: text("difficulty").default("medium"),
-  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(strftime('%s', 'now'))`),
-});
-
-/**
- * Chat Sessions
- */
-export const chatSessions = sqliteTable("chat_sessions", {
-  id: text("id").primaryKey(),
-  title: text("title").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(strftime('%s', 'now'))`),
-});
-
-/**
- * Chat Messages with Sources
- */
-export const messages = sqliteTable("messages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  sessionId: text("session_id")
-    .references(() => chatSessions.id, { onDelete: "cascade" })
-    .notNull(),
-  role: text("role", { enum: ["user", "assistant"] }).notNull(),
-  content: text("content").notNull(),
-  sources: text("sources"),
-  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(strftime('%s', 'now'))`),
 });
