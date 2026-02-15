@@ -1,0 +1,9 @@
+# Local SQLite
+local.db
+local.db-*
+
+# Intermediate data
+.data/
+
+# Drizzle migrations
+drizzle/

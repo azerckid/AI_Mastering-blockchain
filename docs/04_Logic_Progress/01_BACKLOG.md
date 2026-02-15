@@ -1,6 +1,6 @@
 # 01_BACKLOG: Mastering Bitcoin RAG Implementation
 > Created: 2026-02-14 00:00
-> Last Updated: 2026-02-15 16:55
+> Last Updated: 2026-02-15 19:00
 > Status: Confirmed (Study Group Optimized)
 
 ---
@@ -11,18 +11,18 @@
 - [x] Tech Stack Installation (Drizzle, SQLite, Zod, Luxon)
 - [x] Vision & Architecture Refinement (Study Group focused)
 
-## Phase 1: Foundation & Data Ingestion
-- [ ] Drizzle SQLite Schema 수정 (Multi-Edition 드롭, 멀티북 구조)
-- [ ] PDF Parsing Script (3판 단일)
-  - [ ] 3판 텍스트 추출 및 챕터 구조화
-  - [ ] 주요 기술 다이어그램(Images) 추출 및 매핑
-- [ ] Text Chunking & Embedding Logic
+## Phase 1: Foundation & Data Ingestion (Completed)
+- [x] Drizzle SQLite Schema 수정 (Multi-Edition 드롭, 멀티북 구조)
+- [x] PDF Parsing Script (3판 단일)
+  - [x] 3판 텍스트 추출 및 챕터 구조화
+  - [x] 주요 기술 다이어그램(Images) 추출 및 매핑
+- [x] Text Chunking & Embedding Logic
 
-## Phase 2: RAG & Omni-Search Engine
-- [ ] NLU Command Parser (질문 vs 퀴즈 생성 명령 구분)
-- [ ] Vector Search (단일 책 기반)
-- [ ] RAG Prompt Engineering (다이어그램 연동 답변 생성)
-- [ ] Quiz Generation Logic (자연어 명령 기반 챕터별 출제)
+## Phase 2: RAG & Omni-Search Engine (Completed)
+- [x] NLU Command Parser (질문 vs 퀴즈 생성 명령 구분)
+- [x] Vector Search (단일 책 기반)
+- [x] RAG Prompt Engineering (다이어그램 연동 답변 생성)
+- [x] Quiz Generation Logic (자연어 명령 기반 챕터별 출제)
 
 ## Phase 3: Premium Minimal UI Implementation
 - [ ] Essential Design Tokens (Light Mode, Typography)
