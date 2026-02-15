@@ -11,9 +11,13 @@
     "db:studio": "drizzle-kit studio",
     "ingest:parse": "tsx scripts/parse-pdf.ts",
     "ingest:chunk": "tsx scripts/chunk-text.ts",
-    "ingest:embed": "tsx scripts/generate-embeddings.ts"
+    "ingest:embed": "tsx scripts/generate-embeddings.ts",
+    "ingest:upload-diagrams": "tsx scripts/upload-diagrams-to-cloudinary.ts",
+    "ingest:extract-diagrams": "tsx scripts/extract-diagram-images.ts"
   },
   "dependencies": {
+    "cloudinary": "^2.5.1",
+    "dotenv": "^16.4.5",
     "@langchain/community": "^1.1.15",
     "@langchain/core": "^1.1.24",
     "@langchain/langgraph": "^1.1.4",
