@@ -13,7 +13,8 @@
     "ingest:chunk": "tsx scripts/chunk-text.ts",
     "ingest:embed": "tsx scripts/generate-embeddings.ts",
     "ingest:upload-diagrams": "tsx scripts/upload-diagrams-to-cloudinary.ts",
-    "ingest:extract-diagrams": "tsx scripts/extract-diagram-images.ts"
+    "ingest:extract-diagrams": "tsx scripts/extract-diagram-images.ts",
+    "langgraph:dev": "langgraphjs dev"
   },
   "dependencies": {
     "cloudinary": "^2.5.1",
@@ -38,6 +39,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@langchain/langgraph-cli": "^1.1.13",
     "@tailwindcss/postcss": "^4",
     "@types/better-sqlite3": "^7.6.13",
     "@types/luxon": "^3.7.1",

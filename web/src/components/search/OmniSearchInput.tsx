@@ -12,7 +12,7 @@ interface OmniSearchInputProps {
 }
 
 export function OmniSearchInput({ query, setQuery, onSearch, isPending }: OmniSearchInputProps) {
-    const suggestions = ["퀴즈 5개 생성해줘", "What is Lightning?", "다이어그램 보여줘"];
+    const suggestions = ["5장 요약해줘", "퀴즈 5개 생성해줘", "What is Lightning?", "다이어그램 보여줘"];
 
     return (
         <div className="space-y-6">

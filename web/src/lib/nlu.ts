@@ -1,63 +1,85 @@
 /**
  * NLU Command Parser (Phase 2)
- * 사용자 입력을 "질문(RAG)" vs "퀴즈 생성" 명령으로 구분.
+ * LLM 기반 의도 분류: "질문(RAG)" vs "퀴즈 생성"
  */
+import { ChatOpenAI } from "@langchain/openai";
 
-export type CommandIntent = "question" | "quiz";
+export type CommandIntent = "question" | "quiz" | "summary";
 
 export interface ParsedCommand {
   intent: CommandIntent;
-  /** 질문일 때: 원문. 퀴즈일 때: 챕터/주제 추출용 키워드 */
   query: string;
-  /** 퀴즈일 때: 요청 개수 (기본 5) */
   quizCount?: number;
-  /** 퀴즈일 때: 챕터 번호 (있으면 해당 챕터만) */
   chapterNumber?: number;
 }
 
-const QUIZ_PATTERNS = [
-  /퀴즈\s*(\d+)\s*개?/i,
-  /quiz\s*(\d+)/i,
-  /(\d+)\s*개\s*퀴즈/i,
-  /챕터\s*(\d+)\s*퀴즈/i,
-  /chapter\s*(\d+)\s*quiz/i,
-  /퀴즈\s*생성/i,
-  /generate\s*quiz/i,
-  /문제\s*(\d+)\s*개?/i,
-];
+const CLASSIFY_PROMPT = `You are an intent classifier for a Bitcoin study app.
+Classify the user input into one of three intents:
 
-/**
- * 입력 문자열을 파싱해 intent와 파라미터를 반환합니다.
- */
-export function parseUserCommand(input: string): ParsedCommand {
+1. "quiz" — The user wants to generate quiz questions or practice problems.
+2. "summary" — The user wants a chapter summary (e.g. "5장 요약", "챕터 3 요약해줘").
+3. "question" — Everything else (asking about concepts, searching information, etc.)
+
+Respond ONLY with a JSON object (no markdown, no explanation):
+{"intent": "quiz" | "summary" | "question", "chapterNumber": number | null, "quizCount": number | null}
+
+- chapterNumber: Extract if the user mentions a specific chapter (1-14). Required for "quiz" and "summary". null if not specified.
+- quizCount: For "quiz" only. Number of questions requested. null if not specified (default 5). Ignored for "summary" and "question".
+
+Examples:
+- "챕터 4 퀴즈 5개 생성해줘" → {"intent":"quiz","chapterNumber":4,"quizCount":5}
+- "3장에서 문제 내줘" → {"intent":"quiz","chapterNumber":3,"quizCount":null}
+- "5장 요약해줘" → {"intent":"summary","chapterNumber":5,"quizCount":null}
+- "챕터 3 요약" → {"intent":"summary","chapterNumber":3,"quizCount":null}
+- "What is Taproot?" → {"intent":"question","chapterNumber":null,"quizCount":null}
+- "비트코인 마이닝이 뭐야?" → {"intent":"question","chapterNumber":null,"quizCount":null}`;
+
+let llm: ChatOpenAI | null = null;
+
+function getLLM(): ChatOpenAI {
+  if (!llm) {
+    llm = new ChatOpenAI({
+      model: "gpt-4o-mini",
+      temperature: 0,
+      maxTokens: 100,
+    });
+  }
+  return llm;
+}
+
+export async function parseUserCommand(input: string): Promise<ParsedCommand> {
   const trimmed = input.trim();
   if (!trimmed) {
     return { intent: "question", query: "" };
   }
 
-  const lower = trimmed.toLowerCase();
-  let quizCount = 5;
-  let chapterNumber: number | undefined;
+  try {
+    const model = getLLM();
+    const response = await model.invoke([
+      { role: "system", content: CLASSIFY_PROMPT },
+      { role: "user", content: trimmed },
+    ]);
 
-  for (const pattern of QUIZ_PATTERNS) {
-    const match = trimmed.match(pattern);
-    if (match) {
-      const num = match[1] ? parseInt(match[1], 10) : 5;
-      if (!Number.isNaN(num)) {
-        if (pattern.source.includes("챕터") || pattern.source.includes("chapter")) {
-          chapterNumber = num;
-        } else {
-          quizCount = Math.min(Math.max(num, 1), 20);
-        }
-      }
-      return {
-        intent: "quiz",
-        query: trimmed,
-        quizCount,
-        chapterNumber,
-      };
-    }
+    const text = typeof response.content === "string"
+      ? response.content
+      : String(response.content);
+
+    const parsed = JSON.parse(text);
+
+    const intent =
+      parsed.intent === "quiz"
+        ? "quiz"
+        : parsed.intent === "summary"
+          ? "summary"
+          : "question";
+    return {
+      intent,
+      query: trimmed,
+      quizCount: parsed.quizCount ?? 5,
+      chapterNumber: parsed.chapterNumber ?? undefined,
+    };
+  } catch {
+    // LLM 실패 시 기본적으로 question으로 처리
+    return { intent: "question", query: trimmed };
   }
-
-  return { intent: "question", query: trimmed };
 }

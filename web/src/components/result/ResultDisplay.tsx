@@ -1,10 +1,65 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import type { OmniSearchResult } from "@/app/actions/search";
+import type { QuizItem } from "@/lib/quiz";
 import { DiagramView } from "./DiagramView";
+
+function QuizBlock({
+    item,
+    index,
+    selected,
+    onSelect,
+}: {
+    item: QuizItem;
+    index: number;
+    selected: string | undefined;
+    onSelect: (choice: string) => void;
+}) {
+    const isCorrect = selected !== undefined && selected === item.correctAnswer;
+    const showFeedback = selected !== undefined;
+
+    return (
+        <div className="p-5 rounded-2xl border border-muted/60 bg-muted/5 space-y-4">
+            <p className="font-semibold text-foreground">
+                {index + 1}. {item.question}
+            </p>
+            <div className="grid gap-2">
+                {item.answerChoices.map((choice) => {
+                    const isChosen = selected === choice;
+                    const isCorrectChoice = choice === item.correctAnswer;
+                    let variant: "default" | "secondary" | "outline" | "ghost" | "link" | "destructive" = "outline";
+                    if (showFeedback && isChosen) {
+                        variant = isCorrect ? "default" : "destructive";
+                    } else if (showFeedback && isCorrectChoice) {
+                        variant = "default";
+                    }
+                    return (
+                        <Button
+                            key={choice}
+                            type="button"
+                            variant={variant}
+                            className="justify-start text-left h-auto py-3 px-4 font-medium"
+                            onClick={() => onSelect(choice)}
+                            disabled={showFeedback}
+                        >
+                            {choice}
+                        </Button>
+                    );
+                })}
+            </div>
+            {showFeedback && item.explanation && (
+                <p className="text-sm text-muted-foreground border-t pt-3 mt-2 border-muted/50">
+                    {item.explanation}
+                </p>
+            )}
+        </div>
+    );
+}
 
 interface ResultDisplayProps {
     results: OmniSearchResult | null;
@@ -12,6 +67,12 @@ interface ResultDisplayProps {
 }
 
 export function ResultDisplay({ results, isPending }: ResultDisplayProps) {
+    const [selectedByIndex, setSelectedByIndex] = useState<Record<number, string>>({});
+
+    useEffect(() => {
+        setSelectedByIndex({});
+    }, [results]);
+
     if (isPending) {
         return (
             <div className="mt-16 space-y-6 animate-in fade-in duration-500">
@@ -51,19 +112,51 @@ export function ResultDisplay({ results, isPending }: ResultDisplayProps) {
                     <div className="flex items-center justify-between border-b pb-4 border-muted/50">
                         <div className="flex items-center gap-2">
                             <Badge className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm">
-                                {results.type === 'answer' ? 'AI Analysis' : 'Quiz Generator'}
+                                {results.type === "answer"
+                                    ? "AI Analysis"
+                                    : results.type === "summary"
+                                      ? "Chapter Summary"
+                                      : "Quiz Generator"}
                             </Badge>
                             <span className="text-sm font-bold text-muted-foreground uppercase tracking-tight opacity-70">
-                                {results.type === 'answer' ? 'Verified Context' : 'Practice Mode'}
+                                {results.type === "answer"
+                                    ? "Verified Context"
+                                    : results.type === "summary"
+                                      ? "챕터 요약"
+                                      : "Practice Mode"}
                             </span>
                         </div>
                     </div>
 
-                    <div className="prose prose-slate max-w-none prose-p:leading-relaxed prose-headings:tracking-tight prose-strong:text-primary">
-                        <p className="text-lg leading-relaxed text-foreground whitespace-pre-wrap font-medium">
-                            {results.type === 'answer' ? results.data.answer : (results.fallbackMessage || '퀴즈가 생성되었습니다.')}
+                    {results.type === 'answer' && (
+                        <div className="prose prose-slate max-w-none prose-p:leading-relaxed prose-headings:tracking-tight prose-strong:text-primary">
+                            <p className="text-lg leading-relaxed text-foreground whitespace-pre-wrap font-medium">
+                                {results.data.answer}
+                            </p>
+                        </div>
+                    )}
+                    {results.type === "quiz" && !results.data && (
+                        <p className="text-muted-foreground font-medium">
+                            {results.fallbackMessage || "퀴즈를 생성할 수 없습니다."}
                         </p>
-                    </div>
+                    )}
+                    {results.type === "summary" && !results.data && (
+                        <p className="text-muted-foreground font-medium">
+                            {results.fallbackMessage || "요약을 생성할 수 없습니다. 챕터 번호를 지정해 주세요. (예: 5장 요약)"}
+                        </p>
+                    )}
+                    {results.type === "summary" && results.data && (
+                        <div className="space-y-4">
+                            <p className="text-sm font-bold text-muted-foreground">
+                                Ch.{results.data.chapterNumber} {results.data.chapterTitle}
+                            </p>
+                            <div className="prose prose-slate max-w-none prose-p:leading-relaxed prose-headings:tracking-tight prose-strong:text-primary">
+                                <div className="text-foreground whitespace-pre-wrap leading-relaxed font-medium">
+                                    {results.data.summary}
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {results.type === 'answer' && results.data.sources?.length > 0 && (
                         <div className="pt-6 border-t border-muted/50">
@@ -97,9 +190,27 @@ export function ResultDisplay({ results, isPending }: ResultDisplayProps) {
                     )}
 
                     {results.type === 'quiz' && results.data && (
-                        <div className="pt-4 p-6 bg-primary/5 rounded-2xl border border-primary/10">
-                            <p className="text-sm font-bold text-primary mb-2 italic">Ready for learning?</p>
-                            <p className="text-sm text-muted-foreground leading-relaxed">퀴즈 인터페이스는 Phase 3 후반부에 최종 구현됩니다. 현재 퀴즈 데이터 생성 로직은 활성화되어 있습니다.</p>
+                        <div className="pt-6 space-y-8">
+                            {results.data.items?.length > 0 ? (
+                                <>
+                                    <p className="text-sm font-bold text-muted-foreground">
+                                        Ch.{results.data.chapterNumber} {results.data.chapterTitle}
+                                    </p>
+                                    {results.data.items.map((item: QuizItem, idx: number) => (
+                                        <QuizBlock
+                                            key={idx}
+                                            item={item}
+                                            index={idx}
+                                            selected={selectedByIndex[idx]}
+                                            onSelect={(choice) => setSelectedByIndex((prev) => ({ ...prev, [idx]: choice }))}
+                                        />
+                                    ))}
+                                </>
+                            ) : (
+                                <p className="text-muted-foreground font-medium">
+                                    {results.fallbackMessage || "퀴즈를 생성할 수 없습니다. 챕터에 내용이 없거나 요청 형식을 확인해 주세요."}
+                                </p>
+                            )}
                         </div>
                     )}
                 </CardContent>

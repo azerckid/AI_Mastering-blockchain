@@ -1,0 +1,6 @@
+{
+  "graphs": {
+    "omni": "./src/lib/omni-graph.ts:omniGraph"
+  },
+  "env": ".env"
+}
