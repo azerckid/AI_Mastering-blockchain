@@ -1,35 +1,39 @@
 # 01_ARCHITECTURE: Technical Specs & DB Schema
-
-- **Created**: 2026-02-14 00:00
-- **Last Updated**: 2026-02-14 00:00
-- **Status**: Planning
+> Created: 2026-02-14 00:00
+> Last Updated: 2026-02-15 16:55
+> Status: Finalized
 
 ---
 
 ## 1. Technology Stack
 - **Framework**: Next.js 15+ (App Router)
-- **Database**: Turso (libSQL) - Support for Vector Search
+- **AI / LLM**: OpenAI (GPT-4o for Generation, text-embedding-3 for Vectorization)
+- **Database**: Turso (libSQL) - Vector Search 지원
 - **ORM**: Drizzle ORM
 - **Orchestration**: LangGraph, LangChain
 - **Schema Validation**: Zod
 - **Time/Date**: Luxon
-- **Styling**: Tailwind CSS v4 & shadcn/ui
-- **PDF Parsing**: pdf-parse, pdfjs-dist
+- **Styling**: Vanilla CSS with Design Tokens (Premium Minimal Light Mode)
+- **PDF Parsing**: pdf-parse, pdfjs-dist (Text & Image extraction)
 
 ## 2. Infrastructure & Layout
-- **Frontend**: Responsive Chat Interface with Source Preview
-- **Backend**: Next.js Route Handlers & Server Actions
-- **Vector Search**: Turso Vector search capability (`libsql` vector)
-- **Monitoring**: LangSmith (Optional for Debugging)
+- **Frontend**: Responsive Omni-Search Interface (Vercel Deployed)
+- **Backend**: **Next.js Server Actions (Core Logic & AI Streaming Support)**
+- **Vector Search**: Turso Vector Index (`libsql` vector)
+- **Media Storage**: **Local Public Assets (`public/diagrams/`)** - Diagrams 및 이미지 관리
+- **Authentication**: **No Login Required** (스터디 그룹 공개 접근형)
 
 ## 3. Database Schema (Drizzle/SQLite)
 
 ### Table: `documents`
 - `id`: integer (Primary Key)
-- `title`: text (e.g., "Mastering Bitcoin 3rd Ed")
-- `version`: text
+- `title`: text (e.g., "Mastering Bitcoin 3rd Edition")
+- `author`: text (e.g., "David A. Harding, Andreas M. Antonopoulos")
 - `file_path`: text
-- `created_at`: integer (Unix timestamp via Luxon)
+- `is_active`: boolean (현재 활성화된 책 여부)
+- `created_at`: integer
+
+> 책 단위 컨테이너. 현재는 마스터링 비트코인 3판만 사용하며, 향후 마스터링 이더리움 등 추가 가능.
 
 ### Table: `chunks`
 - `id`: integer (Primary Key)
@@ -37,6 +41,15 @@
 - `content`: text (Text snippet)
 - `page_number`: integer
 - `embedding_id`: text (Link to vector store)
+- `has_diagram`: boolean (해당 chunk와 연관된 그림 존재 여부)
+
+### Table: `diagrams`
+- `id`: integer (Primary Key)
+- `document_id`: integer (Foreign Key)
+- `chunk_id`: integer (Foreign Key)
+- `image_url`: text (Local public path: `/diagrams/[filename]`)
+- `caption`: text (그림 설명)
+- `page_number`: integer (원문 페이지)
 
 ### Table: `chapters`
 - `id`: integer (Primary Key)
@@ -52,15 +65,8 @@
 - `question`: text
 - `answer_choices`: text (JSON for MCQ options)
 - `correct_answer`: text
-- `explanation`: text
+- `explanation`: text (오답 시 참조할 챕터/페이지 정보 포함)
 - `difficulty`: text
-- `created_at`: integer
-
-### Table: `user_quiz_results`
-- `id`: integer (Primary Key)
-- `quiz_id`: integer (Foreign Key)
-- `user_answer`: text
-- `is_correct`: boolean
 - `created_at`: integer
 
 ### Table: `chat_sessions`
@@ -73,5 +79,12 @@
 - `session_id`: text (Foreign Key)
 - `role`: text ('user' | 'assistant')
 - `content`: text
-- `sources`: text (JSON array of source references)
+- `sources`: text (JSON - 참조 텍스트 청크 및 다이어그램 링크 포함)
 - `created_at`: integer
+
+## 4. Related Documents
+- **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 핵심 가치 및 범위
+- **UI_Screens**: [01_SCREEN_FLOW.md](../02_UI_Screens/01_SCREEN_FLOW.md) - UI 데이터 요구사항 반영
+- **Logic_Progress**: [01_BACKLOG.md](../04_Logic_Progress/01_BACKLOG.md) - 스키마 구현 작업 계획
+
+

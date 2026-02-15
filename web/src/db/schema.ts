@@ -2,104 +2,97 @@ import { sql } from "drizzle-orm";
 import { text, integer, sqliteTable } from "drizzle-orm/sqlite-core";
 
 /**
- * Documents: 'Mastering Bitcoin' book metadata
+ * Books (Multi-book container)
+ * 현재: Mastering Bitcoin 3rd Edition
+ * 향후: Mastering Ethereum 등 추가 가능
  */
 export const documents = sqliteTable("documents", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  title: text("title").notNull(), // e.g., "Mastering Bitcoin (3rd Edition)"
-  version: text("version").notNull(), // "1st", "2nd", "3rd"
+  title: text("title").notNull(), // e.g., "Mastering Bitcoin 3rd Edition"
+  author: text("author"), // e.g., "David A. Harding, Andreas M. Antonopoulos"
   filePath: text("file_path").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+  isActive: integer("is_active", { mode: "boolean" }).default(true),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(strftime('%s', 'now'))`),
 });
 
 /**
- * Chapters: Chapter structure for each document
- */
-export const chapters = sqliteTable("chapters", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  documentId: integer("document_id")
-    .notNull()
-    .references(() => documents.id, { onDelete: "cascade" }),
-  chapterNumber: integer("chapter_number"),
-  title: text("title").notNull(),
-  startPage: integer("start_page"),
-  endPage: integer("end_page"),
-});
-
-/**
- * Chunks: Text snippets with vector embeddings for RAG
+ * Text Chunks for RAG
  */
 export const chunks = sqliteTable("chunks", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   documentId: integer("document_id")
-    .notNull()
-    .references(() => documents.id, { onDelete: "cascade" }),
-  chapterId: integer("chapter_id").references(() => chapters.id),
+    .references(() => documents.id, { onDelete: "cascade" })
+    .notNull(),
   content: text("content").notNull(),
-  pageNumber: integer("page_number"),
-  // Note: Using a float array pattern or similar depending on Turso's vector extension support
-  // For now, we store metadata and link tokens/embeddings
-  embeddingId: text("embedding_id"), 
+  pageNumber: integer("page_number").notNull(),
+  embeddingId: text("embedding_id"), // Reference to vector index
+  hasDiagram: integer("has_diagram", { mode: "boolean" }).default(false),
 });
 
 /**
- * Quizzes: AI-generated understanding check questions
+ * Technical Diagrams / Images
+ */
+export const diagrams = sqliteTable("diagrams", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  documentId: integer("document_id")
+    .references(() => documents.id, { onDelete: "cascade" })
+    .notNull(),
+  chunkId: integer("chunk_id")
+    .references(() => chunks.id, { onDelete: "set null" }),
+  imageUrl: text("image_url").notNull(), // Local public path like "/diagrams/..."
+  caption: text("caption"),
+  pageNumber: integer("page_number").notNull(),
+});
+
+/**
+ * Book Chapters for Quiz Targeting
+ */
+export const chapters = sqliteTable("chapters", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  documentId: integer("document_id")
+    .references(() => documents.id, { onDelete: "cascade" })
+    .notNull(),
+  chapterNumber: integer("chapter_number").notNull(),
+  title: text("title").notNull(),
+  startPage: integer("start_page").notNull(),
+  endPage: integer("end_page").notNull(),
+});
+
+/**
+ * AI Generated Quizzes
  */
 export const quizzes = sqliteTable("quizzes", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   chapterId: integer("chapter_id")
-    .notNull()
-    .references(() => chapters.id, { onDelete: "cascade" }),
+    .references(() => chapters.id, { onDelete: "cascade" })
+    .notNull(),
   question: text("question").notNull(),
-  answerChoices: text("answer_choices").notNull(), // JSON string: string[]
+  answerChoices: text("answer_choices").notNull(), // JSON string for MCQ options
   correctAnswer: text("correct_answer").notNull(),
   explanation: text("explanation"),
-  difficulty: text("difficulty"), // 'basic', 'intermediate', 'advanced'
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-});
-
-/**
- * User Quiz Results
- */
-export const userQuizResults = sqliteTable("user_quiz_results", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  quizId: integer("quiz_id")
-    .notNull()
-    .references(() => quizzes.id, { onDelete: "cascade" }),
-  userAnswer: text("user_answer").notNull(),
-  isCorrect: integer("is_correct", { mode: "boolean" }).notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+  difficulty: text("difficulty").default("medium"),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(strftime('%s', 'now'))`),
 });
 
 /**
  * Chat Sessions
  */
 export const chatSessions = sqliteTable("chat_sessions", {
-  id: text("id").primaryKey(), // UUID generated on client/server
+  id: text("id").primaryKey(), // UUID
   title: text("title").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(strftime('%s', 'now'))`),
 });
 
 /**
- * Messages
+ * Chat Messages with Sources
  */
 export const messages = sqliteTable("messages", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   sessionId: text("session_id")
-    .notNull()
-    .references(() => chatSessions.id, { onDelete: "cascade" }),
+    .references(() => chatSessions.id, { onDelete: "cascade" })
+    .notNull(),
   role: text("role", { enum: ["user", "assistant"] }).notNull(),
   content: text("content").notNull(),
-  sources: text("sources"), // JSON string of source references
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
+  sources: text("sources"), // JSON string for referenced chunks & diagrams
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(strftime('%s', 'now'))`),
 });

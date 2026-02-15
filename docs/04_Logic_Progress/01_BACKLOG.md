@@ -1,36 +1,41 @@
 # 01_BACKLOG: Mastering Bitcoin RAG Implementation
-
-- **Created**: 2026-02-14 00:00
-- **Last Updated**: 2026-02-14 00:00
-- **Status**: Phase 1 Starting
+> Created: 2026-02-14 00:00
+> Last Updated: 2026-02-15 16:55
+> Status: Confirmed (Study Group Optimized)
 
 ---
 
 ## Phase 0: Project Setup (Completed)
 - [x] Initial Project Setup (Next.js 15)
 - [x] Master Skills Integration (Antigravity Standards)
-- [x] Tech Stack Installation (Drizzle, SQLite, Zod, Luxon, Shadcn)
-- [x] Vision & Architecture Documentation
+- [x] Tech Stack Installation (Drizzle, SQLite, Zod, Luxon)
+- [x] Vision & Architecture Refinement (Study Group focused)
 
 ## Phase 1: Foundation & Data Ingestion
-- [ ] Drizzle SQLite Schema Implementation (`src/db/schema.ts`)
-- [ ] PDF Text Extraction Script (`data/*.pdf` parsing)
-- [ ] Text Chunking Logic (Zod validation for content)
-- [ ] Basic SQLite Database Connection Utility
+- [ ] Drizzle SQLite Schema 수정 (Multi-Edition 드롭, 멀티북 구조)
+- [ ] PDF Parsing Script (3판 단일)
+  - [ ] 3판 텍스트 추출 및 챕터 구조화
+  - [ ] 주요 기술 다이어그램(Images) 추출 및 매핑
+- [ ] Text Chunking & Embedding Logic
 
-## Phase 2: RAG Engine Development
-- [ ] Embedding Service Integration (OpenAI or Local)
-- [ ] Vector Search Implementation (within SQLite or Vector Store)
-- [ ] RAG Prompt Engineering (context-based answering)
-- [ ] Source Attribution Logic (Version/Page reference)
+## Phase 2: RAG & Omni-Search Engine
+- [ ] NLU Command Parser (질문 vs 퀴즈 생성 명령 구분)
+- [ ] Vector Search (단일 책 기반)
+- [ ] RAG Prompt Engineering (다이어그램 연동 답변 생성)
+- [ ] Quiz Generation Logic (자연어 명령 기반 챕터별 출제)
 
-## Phase 3: Frontend & Chat UI
-- [ ] Chat Interface Components (shadcn/ui)
-- [ ] Chat Message Rendering & Selection of Book Versions
-- [ ] Real-time Streaming Response (Server Actions/Streaming)
-- [ ] Conversation History Management (SQLite persistent store)
+## Phase 3: Premium Minimal UI Implementation
+- [ ] Essential Design Tokens (Light Mode, Typography)
+- [ ] Omni-Search Dashboard (Command input support)
+- [ ] Search Result View (텍스트 + 다이어그램 통합)
+- [ ] Multi-platform Responsive Layout (Vercel deployment readiness)
 
-## Phase 4: QA & Optimization
-- [ ] Accuracy Testing (Bitcoin technical details verification)
-- [ ] Performance Tuning (Chunk search speed)
-- [ ] End-to-End User Journey Test
+## Phase 4: QA & Study Group Validation
+- [ ] 3판 기준 정확성 검증 (Taproot, SegWit 등 주요 개념)
+- [ ] End-to-End User Journey Test (Search-to-Quiz flow)
+- [ ] Vercel Production Deployment & Final Validation
+
+## 5. Related Documents
+- **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 비전
+- **Technical_Specs**: [01_ARCHITECTURE.md](../03_Technical_Specs/01_ARCHITECTURE.md) - 기술 명세
+
