@@ -6,11 +6,10 @@
  */
 import { searchChunks, getDiagramsForChunks } from "@/lib/vector-search";
 import { generateRAGAnswer, type RAGResult } from "@/lib/rag";
-import { generateQuizByChapterNumber, type GenerateQuizResult } from "@/lib/quiz";
+import { type GenerateQuizResult } from "@/lib/quiz";
 import type { ChapterSummaryResult } from "@/lib/summary";
 import { omniGraph } from "@/lib/omni-graph";
 
-const DEFAULT_DOCUMENT_ID = 1;
 const DEFAULT_CHUNK_LIMIT = 8;
 
 export type OmniSearchResult =

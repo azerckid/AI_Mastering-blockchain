@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { HelpCircle, Zap, Search, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { AppSidebar } from "@/components/layout/AppSidebar";
 import { OmniSearchInput } from "@/components/search/OmniSearchInput";
 import { ResultDisplay } from "@/components/result/ResultDisplay";
 import { runOmniSearch, type OmniSearchResult } from "./actions/search";
@@ -35,19 +33,15 @@ export default function Home() {
   };
 
   return (
-    <div className="flex h-screen bg-background text-foreground overflow-hidden font-sans selection:bg-primary/20 selection:text-primary">
-      <AppSidebar />
-
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col relative">
+    <div className="h-screen bg-background text-foreground overflow-hidden font-sans selection:bg-primary/20 selection:text-primary">
+      <main className="flex flex-col h-full">
         {/* Header */}
         <header className="h-16 border-b flex items-center justify-between px-8 bg-background/80 backdrop-blur-md sticky top-0 z-10">
-          <div className="md:hidden flex items-center gap-2 font-bold text-lg">
-            <Zap className="size-5 text-primary fill-current" />
-            <span>BTC RAG</span>
-          </div>
-          <div className="hidden md:block text-sm text-muted-foreground font-medium">
-            Welcome, <span className="text-foreground">Mastering Bitcoin Explorer</span>
+          <div className="flex items-center gap-2 font-bold text-lg">
+            <div className="size-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/20">
+              <Zap className="size-5 fill-current" />
+            </div>
+            <span>Mastering <span className="text-primary tracking-tighter">BTC</span></span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -61,7 +55,7 @@ export default function Home() {
         </header>
 
         {/* Content Area */}
-        <ScrollArea className="flex-1">
+        <div className="flex-1 overflow-y-auto">
           <div className="max-w-4xl mx-auto px-6 py-12 md:py-20 transition-all">
             <div className={`space-y-10 ${results ? 'opacity-100' : 'md:mt-16'}`}>
               <div className="text-center space-y-5">
@@ -87,7 +81,7 @@ export default function Home() {
               </div>
             )}
 
-            <ResultDisplay results={results} isPending={isPending} />
+            <ResultDisplay key={results ? results.type + (results.type === 'answer' ? results.data.answer.slice(0, 20) : '') : 'none'} results={results} isPending={isPending} />
 
             {/* Features Info */}
             {!results && !isPending && (
@@ -118,7 +112,7 @@ export default function Home() {
               Crafted for Advanced Bitcoin Learners
             </p>
           </footer>
-        </ScrollArea>
+        </div>
       </main>
     </div>
   );
