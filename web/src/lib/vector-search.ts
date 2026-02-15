@@ -62,13 +62,13 @@ export async function searchChunks(
   const result = await client.execute({
     sql: `SELECT c.id, c.content, c.page_number, c.chapter_id, c.has_diagram,
                 ch.chapter_number, ch.title AS chapter_title,
-                vector_distance_cos(c.embedding, vector(${vectorStr})) AS distance
+                vector_distance_cos(c.embedding, vector(?)) AS distance
          FROM chunks c
          LEFT JOIN chapters ch ON c.chapter_id = ch.id
          WHERE c.document_id = ? AND c.embedding IS NOT NULL
          ORDER BY distance ASC
          LIMIT ?`,
-    args: [documentId, limit],
+    args: [vectorStr, documentId, limit],
   });
 
   const rawRows = result.rows ?? [];

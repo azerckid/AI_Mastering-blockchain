@@ -13,7 +13,8 @@
 - **Orchestration**: LangGraph, LangChain
 - **Schema Validation**: Zod
 - **Time/Date**: Luxon
-- **Styling**: Vanilla CSS with Design Tokens (Premium Minimal Light Mode)
+- **Styling**: Vanilla CSS & Shadcn UI (Radix UI / Tailwind 기반)
+- **Theme**: Premium Minimal Light Mode
 - **PDF Parsing**: pdf-parse, pdfjs-dist (Text & Image extraction)
 
 ## 2. Infrastructure & Layout
