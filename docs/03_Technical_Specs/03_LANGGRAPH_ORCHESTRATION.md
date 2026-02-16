@@ -1,6 +1,6 @@
 # 03_LANGGRAPH_ORCHESTRATION: 검색·판단·답변/퀴즈 멀티스텝 설계
 > Created: 2026-02-15 23:00
-> Last Updated: 2026-02-14 (summary 경로 추가)
+> Last Updated: 2026-02-16 (Hybrid RAG: Graph 검색 + RRF Fusion 통합)
 > Status: Implemented
 
 ---
@@ -45,8 +45,10 @@
 | `intent` | `"question" \| "quiz" \| "summary"` | NLU 판단 결과 |
 | `chapterNumber` | number \| null | 퀴즈/요약 시 챕터 번호 (있을 때) |
 | `quizCount` | number | 퀴즈 문항 수 (기본 5) |
-| `chunks` | SearchChunkResult[] \| null | 벡터 검색 결과 (질문 경로에서만 채움) |
+| `chunks` | SearchChunkResult[] \| null | 하이브리드 검색 결과 (Vector + Graph → RRF Fusion) |
 | `diagramRefs` | DiagramRef[] \| null | 청크별 다이어그램 (질문 경로에서만 채움) |
+| `graphContext` | string \| null | 그래프 관계를 자연어로 포맷팅한 컨텍스트 |
+| `knowledgeGraph` | KnowledgeGraphData \| null | 시각화용 엔티티·관계 데이터 |
 | `answerResult` | RAGResult \| null | RAG 답변·출처 (질문 경로 종료 시) |
 | `quizResult` | GenerateQuizResult \| null | 퀴즈 생성 결과 (퀴즈 경로 종료 시) |
 | `summaryResult` | ChapterSummaryResult \| null | 챕터 요약 결과 (요약 경로 종료 시) |
@@ -60,8 +62,8 @@
 | 노드명 | 역할 | 입출력 |
 |--------|------|--------|
 | **classify** | 의도 분류 | `input` → `intent`, `chapterNumber`, `quizCount` 설정. 기존 `parseUserCommand` 호출. |
-| **search** | 벡터 검색 + 다이어그램 조회 | `input`으로 `searchChunks` + `getDiagramsForChunks` 호출 → `chunks`, `diagramRefs` 설정. |
-| **answer** | RAG 답변 생성 | `input`, `chunks`, `diagramRefs`로 `generateRAGAnswer` 호출 → `answerResult` 설정. |
+| **search** | 하이브리드 검색 (Vector + Graph + RRF) | `input`으로 `searchChunks` + `searchGraph` 병렬 호출 → `fuseResults`로 RRF 병합 → `chunks`, `diagramRefs`, `graphContext`, `knowledgeGraph` 설정. |
+| **answer** | RAG 답변 생성 | `input`, `chunks`, `diagramRefs`, `graphContext`로 `generateRAGAnswer` 호출 → `answerResult` 설정. |
 | **quiz** | 퀴즈 생성 | `chapterNumber`, `quizCount`로 `generateQuizByChapterNumber` 호출 → `quizResult` 설정. |
 | **summary** | 챕터 요약 생성 | `chapterNumber`로 해당 챕터 청크를 넉넉히 로드 후 `generateChapterSummary` 호출 → `summaryResult` 설정. |
 
@@ -116,9 +118,10 @@ START
 
 ## 6. 구현 및 관련 문서
 
-- **구현**: `web/src/lib/omni-graph.ts` (그래프 정의), `web/src/lib/summary.ts` (챕터 요약), `web/src/app/actions/search.ts` (`runOmniSearch`에서 `omniGraph.invoke` 호출), `web/src/lib/rag.ts` (한국어 기본 프롬프트)
-- **기술 스택**: [01_ARCHITECTURE.md](./01_ARCHITECTURE.md) — Orchestration: LangGraph, LangChain
-- **진행**: [01_BACKLOG.md](../04_Logic_Progress/01_BACKLOG.md) — Phase 4 LangGraph 항목 구현 완료
+## 9. Related Documents
+- **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 핵심 가치 및 범위
+- **Technical_Specs**: [01_ARCHITECTURE.md](./01_ARCHITECTURE.md) - 인프라 및 기술 스택 명세
+- **Logic_Progress**: [01_BACKLOG.md](../04_Logic_Progress/01_BACKLOG.md) - 구현 우선순위 및 일정
 
 ---
 

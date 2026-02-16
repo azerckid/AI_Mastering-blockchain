@@ -1,6 +1,6 @@
 # 01_BACKLOG: Mastering Bitcoin RAG Implementation
 > Created: 2026-02-14 00:00
-> Last Updated: 2026-02-16
+> Last Updated: 2026-02-16 18:00
 > Status: Confirmed (Study Group Optimized)
 
 ---
@@ -36,9 +36,18 @@
 - [ ] End-to-End User Journey Test (Search-to-Quiz flow)
 - [ ] Vercel Production Deployment & Final Validation
 
-## Phase 5: UX & Answer Presentation (Planned)
+## Phase 5: UX & Answer Presentation (In Progress)
 - [ ] 스트리밍 응답을 위해 Vercel AI SDK 적용
 - [ ] 답변 본문 스타일링을 Tailwind로 통일 (prose 등)
+
+## Phase 6: Hybrid RAG Expansion (Implemented)
+- [x] **6.1 DB Schema**: `entities`, `entity_relations`, `entity_chunk_links` 테이블 추가 (SQLite, 외부 Graph DB 불필요)
+- [x] **6.2 Data Pipeline**: GPT-4o-mini 기반 엔티티/관계 추출 스크립트 (`npm run ingest:entities`)
+- [x] **6.3 Graph Search**: 쿼리 엔티티 식별 → 1홉 관계 탐색 → 연관 청크 조회
+- [x] **6.4 Hybrid Fusion**: RRF (Reciprocal Rank Fusion) 기반 Vector + Graph 결과 병합
+- [x] **6.5 LangGraph Extension**: searchNode 하이브리드화, graphContext를 RAG 프롬프트에 포함
+- [x] **6.6 Graph Visualization**: `react-force-graph-2d` 기반 인터랙티브 Knowledge Graph UI
+- [ ] **6.7 Verification**: 엔티티 추출 품질 검증, 관계 질문 답변 품질 검증 (인제스트 후 수행)
 
 ## 5. Related Documents
 - **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 비전

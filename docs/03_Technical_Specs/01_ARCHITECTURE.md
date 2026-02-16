@@ -1,6 +1,6 @@
 # 01_ARCHITECTURE: Technical Specs & DB Schema
 > Created: 2026-02-14 00:00
-> Last Updated: 2026-02-15 16:55
+> Last Updated: 2026-02-16 18:00
 > Status: Finalized
 
 ---
@@ -9,6 +9,7 @@
 - **Framework**: Next.js 15+ (App Router)
 - **AI / LLM**: OpenAI (GPT-4o for Generation, text-embedding-3 for Vectorization)
 - **Database**: Turso (libSQL) - Vector Search 지원
+- **Graph Reasoning**: SQLite 기반 Knowledge Graph (entities/relations 테이블, 외부 Graph DB 불필요)
 - **ORM**: Drizzle ORM
 - **Orchestration**: LangGraph, LangChain
 - **Schema Validation**: Zod
@@ -20,6 +21,7 @@
 ## 2. Infrastructure & Layout
 - **Frontend**: Responsive Omni-Search Interface (Vercel Deployed)
 - **Backend**: **Next.js Server Actions (Core Logic & AI Streaming Support)**
+- **Retrieval Strategy**: **Hybrid RAG** (Vector Similarity + Knowledge Graph Traversal + RRF Fusion)
 - **Vector Search**: Turso Vector Index (`libsql` vector)
 - **Media Storage**: **Local Public Assets (`public/diagrams/`)** - Diagrams 및 이미지 관리
 - **Authentication**: **No Login Required** (스터디 그룹 공개 접근형)
@@ -59,6 +61,27 @@
 - `title`: text
 - `start_page`: integer
 - `end_page`: integer
+
+### Table: `entities` (Knowledge Graph)
+- `id`: integer (Primary Key)
+- `name`: text (정규화된 엔티티 이름)
+- `type`: text (Concept | Person | Technology | Protocol | Cryptography)
+- `description`: text (한 줄 설명)
+- `document_id`: integer (Foreign Key → documents)
+
+### Table: `entity_relations` (Knowledge Graph)
+- `id`: integer (Primary Key)
+- `source_entity_id`: integer (Foreign Key → entities)
+- `target_entity_id`: integer (Foreign Key → entities)
+- `relation_type`: text (depends_on | enables | part_of | created_by | extends | uses | variant_of | precedes)
+- `source_chunk_id`: integer (Foreign Key → chunks, 출처 청크)
+
+### Table: `entity_chunk_links` (Knowledge Graph)
+- `id`: integer (Primary Key)
+- `entity_id`: integer (Foreign Key → entities)
+- `chunk_id`: integer (Foreign Key → chunks)
+
+> 엔티티↔청크 다대다 매핑. 그래프 검색 시 연관 청크를 빠르게 조회.
 
 ### Table: `quizzes`
 - `id`: integer (Primary Key)

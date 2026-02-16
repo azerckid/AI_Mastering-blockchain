@@ -69,4 +69,6 @@
 - `web/scripts/catalog-diagrams.ts`: Figure 메타데이터 수집.
 - `web/scripts/seed-diagrams.ts`: DB 시딩, `imageUrl` 값 설정.
 - `web/public/diagrams/`: 로컬 이미지 위치 (현재 비어 있음).
-- `web/next.config.ts`: `localPatterns`(로컬 `/diagrams/**`), `remotePatterns`(Cloudinary).
+## 5. Related Documents
+- **Technical_Specs**: [01_ARCHITECTURE.md](./01_ARCHITECTURE.md) - DB 스키마 및 미디어 저장소 구조
+- **Logic_Progress**: [01_BACKLOG.md](../04_Logic_Progress/01_BACKLOG.md) - 인제스션 및 이미지 처리 작업 현황
