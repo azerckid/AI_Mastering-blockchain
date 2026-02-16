@@ -1,6 +1,6 @@
 # 03_LANGGRAPH_ORCHESTRATION: 검색·판단·답변/퀴즈 멀티스텝 설계
 > Created: 2026-02-15 23:00
-> Last Updated: 2026-02-16 (Hybrid RAG: Graph 검색 + RRF Fusion 통합)
+> Last Updated: 2026-02-16 (Guardrail: Input Filter + Output Validator 추가)
 > Status: Implemented
 
 ---
@@ -42,7 +42,7 @@
 | 필드 | 타입 | 설명 |
 |------|------|------|
 | `input` | string | 사용자 원문 입력 |
-| `intent` | `"question" \| "quiz" \| "summary"` | NLU 판단 결과 |
+| `intent` | `"question" \| "quiz" \| "summary" \| "out_of_scope"` | NLU 판단 결과 |
 | `chapterNumber` | number \| null | 퀴즈/요약 시 챕터 번호 (있을 때) |
 | `quizCount` | number | 퀴즈 문항 수 (기본 5) |
 | `chunks` | SearchChunkResult[] \| null | 하이브리드 검색 결과 (Vector + Graph → RRF Fusion) |
@@ -66,11 +66,13 @@
 | **answer** | RAG 답변 생성 | `input`, `chunks`, `diagramRefs`, `graphContext`로 `generateRAGAnswer` 호출 → `answerResult` 설정. |
 | **quiz** | 퀴즈 생성 | `chapterNumber`, `quizCount`로 `generateQuizByChapterNumber` 호출 → `quizResult` 설정. |
 | **summary** | 챕터 요약 생성 | `chapterNumber`로 해당 챕터 청크를 넉넉히 로드 후 `generateChapterSummary` 호출 → `summaryResult` 설정. |
+| **validate_output** | 출력 가드레일 (Output Guardrail) | `answerResult`가 `chunks`에 근거하는지 LLM 기반 fact-check. 실패 시 `error`에 거절 메시지 설정. |
 
-- **classify** 이후에는 조건 엣지로 **question**, **quiz**, **summary** 경로를 나눈다.
-- **question** 경로: classify → search → answer → END.
+- **classify** 이후에는 조건 엣지로 **question**, **quiz**, **summary**, **out_of_scope** 경로를 나눈다.
+- **question** 경로: classify → search → answer → validate_output → END.
 - **quiz** 경로: classify → quiz → END.
-- **summary** 경로: classify → summary → END. (해당 챕터 청크를 퀴즈와 유사하게 상한 50개·약 42k자까지 로드한 뒤 “이 챕터 전체를 요약해줘” 프롬프트로 LLM 호출.)
+- **summary** 경로: classify → summary → END. (해당 챕터 청크를 퀴즈와 유사하게 상한 50개·약 42k자까지 로드한 뒤 "이 챕터 전체를 요약해줘" 프롬프트로 LLM 호출.)
+- **out_of_scope** 경로: classify → END. (거절 메시지를 `error`에 설정하고 즉시 종료.)
 
 ### 3.3. 엣지 및 조건 분기
 
@@ -78,8 +80,11 @@
 - **classify → search**: `intent === "question"` 일 때.
 - **classify → quiz**: `intent === "quiz"` 일 때.
 - **classify → summary**: `intent === "summary"` 일 때.
+- **classify → END**: `intent === "out_of_scope"` 또는 `error` 발생 시. (입력 가드레일 거절.)
 - **search → answer**: 항상 (search 성공 시).
-- **answer → END**, **quiz → END**, **summary → END**: 각 경로 종료.
+- **answer → validate_output**: 항상.
+- **validate_output → END**: 검증 통과 또는 실패 모두 END로 이동 (실패 시 `error` 설정).
+- **quiz → END**, **summary → END**: 각 경로 종료.
 
 에러 시: 노드 내부에서 catch 후 State에 `error` 설정하고 END로 보내, 호출부에서 `error` 존재 여부로 실패 응답을 내도록 한다.
 
@@ -88,9 +93,10 @@
 ```
 START
   → classify
-       ├─ [intent === "question"] → search → answer → END
-       ├─ [intent === "quiz"]      → quiz   → END
-       └─ [intent === "summary"]   → summary → END
+       ├─ [intent === "question"]     → search → answer → validate_output → END
+       ├─ [intent === "quiz"]         → quiz   → END
+       ├─ [intent === "summary"]      → summary → END
+       └─ [intent === "out_of_scope"] → END  (입력 가드레일 거절)
 ```
 
 ---

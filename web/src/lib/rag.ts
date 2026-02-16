@@ -108,3 +108,53 @@ export async function generateRAGAnswer(
 
   return { answer, sources };
 }
+
+/**
+ * 생성된 답변이 검색된 청크(컨텍스트)와 일치하는지 검증합니다. (Output Guardrail)
+ */
+export async function verifyAnswerConsistency(
+  question: string,
+  answer: string,
+  chunks: SearchChunkResult[]
+): Promise<{ isValid: boolean; reason?: string }> {
+  if (chunks.length === 0) return { isValid: false, reason: "No context chunks available." };
+
+  const context = chunks.map((c) => c.content).join("\n\n---\n\n");
+  const llm = new ChatOpenAI({
+    model: MODEL,
+    temperature: 0,
+    maxTokens: 100,
+  });
+
+  const VERIFY_PROMPT = `You are a fact-checker for a Bitcoin study tool. 
+Your job is to determine if the "Answer" is fully supported by the "Context" provided.
+
+Context:
+${context}
+
+Question: ${question}
+Answer: ${answer}
+
+Rules:
+1. If the answer introduces facts NOT present in the context, it is INVALID.
+2. If the answer contradicts the context, it is INVALID.
+3. If the answer is "I don't know" or similar refusal due to lack of info, it is VALID.
+4. Otherwise, if it is supported by the context, it is VALID.
+
+Respond ONLY with a JSON object: {"isValid": boolean, "reason": "short explanation if invalid"}`;
+
+  try {
+    const response = await llm.invoke([{ role: "system", content: VERIFY_PROMPT }]);
+    const raw = typeof response.content === "string" ? response.content : String(response.content);
+    const text = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/g, "").trim();
+    const parsed = JSON.parse(text);
+    return {
+      isValid: !!parsed.isValid,
+      reason: parsed.reason,
+    };
+  } catch (e) {
+    // 검증 LLM 호출 실패 시 보수적으로 차단 (솔직한 거절 정책)
+    console.error("Verification failed:", e);
+    return { isValid: false, reason: "답변 검증 과정에서 오류가 발생하여 신뢰성을 보장할 수 없습니다." };
+  }
+}

@@ -49,6 +49,11 @@
 - [x] **6.6 Graph Visualization**: `react-force-graph-2d` 기반 인터랙티브 Knowledge Graph UI
 - [x] **6.7 Verification**: 엔티티 추출 품질 검증, 관계 질문 답변 품질 검증 (인제스트 후 수행)
 
+## Phase 7: Safety & Reliability (Guardrails) (Completed)
+- [x] **7.1 Input Filter**: 비트코인 기술 범위 외 질문 차단 로직 (NLU 보강)
+- [x] **7.2 Output Validator**: 답변-근거 정합성 검증 노드 (`validate_output`) 추가
+- [x] **7.3 Refusal UX**: 답변 불가 또는 범위 초과 시 사용자 피드백 디자인
+
 ## 5. Related Documents
 - **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 비전
 - **Technical_Specs**: [01_ARCHITECTURE.md](../03_Technical_Specs/01_ARCHITECTURE.md) - 기술 명세

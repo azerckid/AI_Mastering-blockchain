@@ -4,9 +4,9 @@
  */
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { z } from "zod";
-import { parseUserCommand } from "@/lib/nlu";
+import { parseUserCommand, type CommandIntent } from "@/lib/nlu";
 import { searchChunks, getDiagramsForChunks, type SearchChunkResult, type DiagramRef } from "@/lib/vector-search";
-import { generateRAGAnswer, type RAGResult } from "@/lib/rag";
+import { generateRAGAnswer, verifyAnswerConsistency, type RAGResult } from "@/lib/rag";
 import { generateQuizByChapterNumber, type GenerateQuizResult } from "@/lib/quiz";
 import { generateChapterSummary, type ChapterSummaryResult } from "@/lib/summary";
 import { searchGraph, type GraphSearchResult, type GraphEntity, type GraphRelation } from "@/lib/graph-search";
@@ -26,7 +26,7 @@ export interface KnowledgeGraphData {
 
 const OmniStateAnnotation = Annotation.Root({
   input: Annotation<string>(),
-  intent: Annotation<"question" | "quiz" | "summary">(),
+  intent: Annotation<CommandIntent>(),
   chapterNumber: Annotation<number | null>(),
   quizCount: Annotation<number>(),
   chunks: Annotation<SearchChunkResult[] | null>(),
@@ -44,6 +44,15 @@ export type OmniState = typeof OmniStateAnnotation.State;
 async function classifyNode(state: OmniState): Promise<Partial<OmniState>> {
   try {
     const parsed = await parseUserCommand(state.input);
+
+    // Input Guardrail: Out of scope 처리
+    if (parsed.intent === "out_of_scope") {
+      return {
+        intent: "out_of_scope",
+        error: "이 도구는 비트코인 기술 학습(Mastering Bitcoin 3판 기반)에 특화되어 있습니다. 비트코인 기술 관련 질문을 입력해 주세요.",
+      };
+    }
+
     return {
       intent: parsed.intent,
       chapterNumber: parsed.chapterNumber ?? null,
@@ -59,22 +68,18 @@ async function classifyNode(state: OmniState): Promise<Partial<OmniState>> {
 async function searchNode(state: OmniState): Promise<Partial<OmniState>> {
   if (state.error) return {};
   try {
-    // 벡터 검색과 그래프 검색을 병렬 실행
     const [vectorChunks, graphResult] = await Promise.all([
       searchChunks(state.input, {
         documentId: DEFAULT_DOCUMENT_ID,
-        limit: DEFAULT_CHUNK_LIMIT + 4, // RRF 병합 후 상위 8개 선택을 위해 여유분 확보
+        limit: DEFAULT_CHUNK_LIMIT + 4,
       }),
       searchGraph(state.input),
     ]);
 
-    // RRF로 두 결과 병합
     const fusedChunks = fuseResults(vectorChunks, graphResult.chunkIds, DEFAULT_CHUNK_LIMIT);
-
     const chunkIds = fusedChunks.map((c) => c.id);
     const diagramRefs = await getDiagramsForChunks(chunkIds);
 
-    // 그래프 컨텍스트를 자연어로 포맷팅
     let graphContext: string | null = null;
     let knowledgeGraph: KnowledgeGraphData | null = null;
 
@@ -96,14 +101,12 @@ async function searchNode(state: OmniState): Promise<Partial<OmniState>> {
 
 function formatGraphContext(result: GraphSearchResult): string {
   const lines: string[] = [];
-
   if (result.matchedEntities.length > 0) {
     lines.push("Related concepts:");
     for (const e of result.matchedEntities) {
       lines.push(`- ${e.name} (${e.type}): ${e.description ?? "no description"}`);
     }
   }
-
   if (result.relations.length > 0) {
     lines.push("\nKnowledge relationships:");
     for (const r of result.relations) {
@@ -111,7 +114,6 @@ function formatGraphContext(result: GraphSearchResult): string {
       lines.push(`- ${r.sourceName} → [${label}] → ${r.targetName}`);
     }
   }
-
   return lines.join("\n");
 }
 
@@ -128,6 +130,34 @@ async function answerNode(state: OmniState): Promise<Partial<OmniState>> {
   } catch (e) {
     return {
       error: e instanceof Error ? e.message : "답변 생성 실패",
+    };
+  }
+}
+
+/**
+ * Output Guardrail: 생성된 답변의 일관성을 검증합니다.
+ */
+async function validateOutputNode(state: OmniState): Promise<Partial<OmniState>> {
+  if (state.error || !state.answerResult || !state.chunks) return {};
+
+  try {
+    const verification = await verifyAnswerConsistency(
+      state.input,
+      state.answerResult.answer,
+      state.chunks
+    );
+
+    if (!verification.isValid) {
+      return {
+        error: "죄송합니다. 제공된 근거 자료(Mastering Bitcoin) 내에서 해당 질문에 대한 정확한 정보를 찾을 수 없어 답변이 불가능합니다.",
+        // answerResult를 유지할 수도 있지만 거절 메시지가 우선되도록 error를 설정
+      };
+    }
+    return {};
+  } catch (e) {
+    console.error("Validation node error:", e);
+    return {
+      error: "죄송합니다. 답변 검증 과정에서 오류가 발생하여 신뢰성을 보장할 수 없습니다. 다시 시도해 주세요.",
     };
   }
 }
@@ -173,7 +203,7 @@ async function summaryNode(state: OmniState): Promise<Partial<OmniState>> {
 }
 
 function routeAfterClassify(state: OmniState): "search" | "quiz" | "summary" | "__end__" {
-  if (state.error) return "__end__";
+  if (state.error || state.intent === "out_of_scope") return "__end__";
   if (state.intent === "quiz") return "quiz";
   if (state.intent === "summary") return "summary";
   return "search";
@@ -183,6 +213,7 @@ const workflow = new StateGraph(OmniStateAnnotation)
   .addNode("classify", classifyNode)
   .addNode("search", searchNode)
   .addNode("answer", answerNode)
+  .addNode("validate_output", validateOutputNode)
   .addNode("quiz", quizNode)
   .addNode("summary", summaryNode)
   .addEdge(START, "classify")
@@ -193,7 +224,8 @@ const workflow = new StateGraph(OmniStateAnnotation)
     __end__: END,
   })
   .addEdge("search", "answer")
-  .addEdge("answer", END)
+  .addEdge("answer", "validate_output")
+  .addEdge("validate_output", END)
   .addEdge("quiz", END)
   .addEdge("summary", END);
 

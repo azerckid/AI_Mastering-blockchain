@@ -49,7 +49,7 @@ export async function runOmniSearch(input: string): Promise<OmniSearchResult> {
     }
     return {
       type: "answer",
-      data: { answer: `오류: ${final.error}`, sources: [] },
+      data: { answer: final.error, sources: [] },
     };
   }
 
