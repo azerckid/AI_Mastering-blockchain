@@ -34,7 +34,9 @@ export function OmniSearchInput({ query, setQuery, onSearch, isPending }: OmniSe
                     {isPending ? "Analysing..." : "Omni-Search"}
                 </Button>
             </form>
-
+            <p className="text-center text-muted-foreground text-sm font-medium opacity-90">
+                그래프 시각화가 나오려면 검색 시 용어를 영어로 입력하세요.
+            </p>
             <div className="flex flex-wrap justify-center gap-3 text-xs md:text-sm">
                 <span className="text-muted-foreground py-1 font-medium opacity-60">Try asking:</span>
                 {suggestions.map((tag) => (

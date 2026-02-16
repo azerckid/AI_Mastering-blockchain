@@ -8,12 +8,12 @@ import { searchChunks, getDiagramsForChunks } from "@/lib/vector-search";
 import { generateRAGAnswer, type RAGResult } from "@/lib/rag";
 import { type GenerateQuizResult } from "@/lib/quiz";
 import type { ChapterSummaryResult } from "@/lib/summary";
-import { omniGraph } from "@/lib/omni-graph";
+import { omniGraph, type KnowledgeGraphData } from "@/lib/omni-graph";
 
 const DEFAULT_CHUNK_LIMIT = 8;
 
 export type OmniSearchResult =
-  | { type: "answer"; data: RAGResult }
+  | { type: "answer"; data: RAGResult; knowledgeGraph?: KnowledgeGraphData }
   | { type: "quiz"; data: GenerateQuizResult | null; fallbackMessage?: string }
   | { type: "summary"; data: ChapterSummaryResult | null; fallbackMessage?: string };
 
@@ -78,7 +78,11 @@ export async function runOmniSearch(input: string): Promise<OmniSearchResult> {
   }
 
   if (final.answerResult != null) {
-    return { type: "answer", data: final.answerResult };
+    return {
+      type: "answer",
+      data: final.answerResult,
+      knowledgeGraph: final.knowledgeGraph ?? undefined,
+    };
   }
 
   return {

@@ -11,6 +11,7 @@ import type { OmniSearchResult } from "@/app/actions/search";
 import type { QuizItem } from "@/lib/quiz";
 import type { StructuredSummary } from "@/lib/summary";
 import { DiagramView } from "./DiagramView";
+import { KnowledgeGraphView } from "./KnowledgeGraphView";
 
 function QuizBlock({
     item,
@@ -257,6 +258,12 @@ export function ResultDisplay({ results, isPending }: ResultDisplayProps) {
                                     </Badge>
                                 ))}
                             </div>
+                        </div>
+                    )}
+
+                    {results.type === 'answer' && results.knowledgeGraph && results.knowledgeGraph.relations.length > 0 && (
+                        <div className="pt-6 border-t border-muted/50">
+                            <KnowledgeGraphView data={results.knowledgeGraph} />
                         </div>
                     )}
 

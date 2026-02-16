@@ -72,6 +72,50 @@ export const chunks = sqliteTable("chunks", {
 });
 
 /**
+ * Knowledge Graph: Entities
+ * GPT-4o-mini로 추출된 개념/인물/기술 엔티티
+ */
+export const entities = sqliteTable("entities", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // Concept | Person | Technology | Chapter | Diagram
+  description: text("description"),
+  documentId: integer("document_id")
+    .references(() => documents.id, { onDelete: "cascade" })
+    .notNull(),
+});
+
+/**
+ * Knowledge Graph: Entity Relations
+ * 엔티티 간 관계 (예: Taproot → enables → Schnorr)
+ */
+export const entityRelations = sqliteTable("entity_relations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sourceEntityId: integer("source_entity_id")
+    .references(() => entities.id, { onDelete: "cascade" })
+    .notNull(),
+  targetEntityId: integer("target_entity_id")
+    .references(() => entities.id, { onDelete: "cascade" })
+    .notNull(),
+  relationType: text("relation_type").notNull(), // depends_on | enables | part_of | created_by | ...
+  sourceChunkId: integer("source_chunk_id")
+    .references(() => chunks.id, { onDelete: "set null" }),
+});
+
+/**
+ * Knowledge Graph: Entity ↔ Chunk Links (다대다 매핑)
+ */
+export const entityChunkLinks = sqliteTable("entity_chunk_links", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  entityId: integer("entity_id")
+    .references(() => entities.id, { onDelete: "cascade" })
+    .notNull(),
+  chunkId: integer("chunk_id")
+    .references(() => chunks.id, { onDelete: "cascade" })
+    .notNull(),
+});
+
+/**
  * Technical Diagrams / Images
  */
 export const diagrams = sqliteTable("diagrams", {

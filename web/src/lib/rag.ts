@@ -21,7 +21,7 @@ export interface RAGResult {
   sources: SourceRef[];
 }
 
-const SYSTEM_PROMPT = `You are an expert assistant for "Mastering Bitcoin" (3rd Edition). Answer only from the provided context, in Korean by default. If the context does not contain enough information, say so in Korean. Cite the source by chapter and page (e.g. "3장 62페이지"). Do not invent facts.`;
+const SYSTEM_PROMPT = `You are an expert assistant for "Mastering Bitcoin" (3rd Edition). Answer only from the provided context, in Korean by default. If the context does not contain enough information, say so in Korean. Cite the source by chapter and page (e.g. "3장 62페이지"). Do not invent facts. When knowledge graph relationships are provided, use them to explain how concepts relate to each other.`;
 
 function buildContextBlock(chunks: SearchChunkResult[], diagramMap: Map<number, DiagramRef[]>): string {
   return chunks
@@ -67,7 +67,8 @@ export function buildSourceRefs(
 export async function generateRAGAnswer(
   question: string,
   chunks: SearchChunkResult[],
-  diagramRefs: DiagramRef[]
+  diagramRefs: DiagramRef[],
+  graphContext?: string
 ): Promise<RAGResult> {
   const diagramMap = new Map<number, DiagramRef[]>();
   for (const d of diagramRefs) {
@@ -91,11 +92,15 @@ export async function generateRAGAnswer(
     temperature: 0.2,
   });
 
+  const graphSection = graphContext
+    ? `\n\nKnowledge Graph Context:\n${graphContext}\n`
+    : "";
+
   const message = await llm.invoke([
     { role: "system", content: SYSTEM_PROMPT },
     {
       role: "user",
-      content: `Context from the book:\n\n${context}\n\nQuestion: ${question}\n\nAnswer in Korean (cite chapter and page, e.g. 3장 p.62):`,
+      content: `Context from the book:\n\n${context}${graphSection}\n\nQuestion: ${question}\n\nAnswer in Korean (cite chapter and page, e.g. 3장 p.62):`,
     },
   ]);
 
