@@ -37,19 +37,35 @@ export function OmniSearchInput({ query, setQuery, onSearch, isPending }: OmniSe
             <p className="text-center text-muted-foreground text-sm font-medium opacity-90">
                 그래프 시각화가 나오려면 검색 시 용어를 영어로 입력하세요.
             </p>
-            <div className="flex flex-wrap justify-center gap-3 text-xs md:text-sm">
-                <span className="text-muted-foreground py-1 font-medium opacity-60">Try asking:</span>
-                {suggestions.map((tag) => (
-                    <Button
-                        key={tag}
-                        variant="outline"
-                        size="sm"
-                        className="rounded-full bg-white font-medium hover:bg-primary/5 hover:text-primary hover:border-primary transition-all px-4"
-                        onClick={() => setQuery(tag)}
-                    >
-                        {tag}
-                    </Button>
-                ))}
+            <div className="space-y-3">
+                <div className="flex flex-wrap justify-center items-center gap-3 text-xs md:text-sm">
+                    <span className="text-muted-foreground py-1 font-medium opacity-60">Try asking:</span>
+                    {suggestions.map((tag) => (
+                        <Button
+                            key={tag}
+                            variant="outline"
+                            size="sm"
+                            className="rounded-full bg-white font-medium hover:bg-primary/5 hover:text-primary hover:border-primary transition-all px-4"
+                            onClick={() => setQuery(tag)}
+                        >
+                            {tag}
+                        </Button>
+                    ))}
+                </div>
+                <div className="flex flex-wrap justify-center items-center gap-3 text-xs md:text-sm">
+                    <span className="text-muted-foreground py-1 font-medium opacity-60">Knowledge graph 예시:</span>
+                    {["Bitcoin mining and proof-of-work", "Satoshi Nakamoto and Bitcoin", "Private key and Bitcoin wallet"].map((q) => (
+                        <Button
+                            key={q}
+                            variant="outline"
+                            size="sm"
+                            className="rounded-full bg-white font-medium hover:bg-primary/5 hover:text-primary hover:border-primary transition-all px-4"
+                            onClick={() => setQuery(q)}
+                        >
+                            {q}
+                        </Button>
+                    ))}
+                </div>
             </div>
         </div>
     );

@@ -47,7 +47,7 @@
 - [x] **6.4 Hybrid Fusion**: RRF (Reciprocal Rank Fusion) 기반 Vector + Graph 결과 병합
 - [x] **6.5 LangGraph Extension**: searchNode 하이브리드화, graphContext를 RAG 프롬프트에 포함
 - [x] **6.6 Graph Visualization**: `react-force-graph-2d` 기반 인터랙티브 Knowledge Graph UI
-- [ ] **6.7 Verification**: 엔티티 추출 품질 검증, 관계 질문 답변 품질 검증 (인제스트 후 수행)
+- [x] **6.7 Verification**: 엔티티 추출 품질 검증, 관계 질문 답변 품질 검증 (인제스트 후 수행)
 
 ## 5. Related Documents
 - **Concept_Design**: [01_VISION.md](../01_Concept_Design/01_VISION.md) - 서비스 비전

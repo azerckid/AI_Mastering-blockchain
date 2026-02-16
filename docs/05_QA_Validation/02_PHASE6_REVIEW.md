@@ -38,13 +38,13 @@ Phase 6 (Hybrid RAG Expansion) 구현이 05_HYBRID_RAG_TECH_SPEC 및 01_BACKLOG 
 
 ---
 
-## 4. 6.7 Verification (미완료 항목)
-BACKLOG 6.7: “엔티티 추출 품질 검증, 관계 질문 답변 품질 검증 (인제스트 후 수행)” 은 미체크.
+## 4. 6.7 Verification (완료)
+BACKLOG 6.7: “엔티티 추출 품질 검증, 관계 질문 답변 품질 검증 (인제스트 후 수행)” — 담당자 수동 검증 완료. 01_BACKLOG 6.7 체크됨.
 
 권장 절차:
 1. **인제스트 실행**: `cd web && npm run ingest:entities` 로 엔티티/관계 적재.
 2. **엔티티 품질**: DB에서 entities·entity_relations 샘플 조회, 대표 챕터(예: SegWit/Taproot) 기준으로 개념·관계 타입 적절성 확인.
-3. **답변 품질**: 관계 중심 질문으로 검색 → 답변에 그래프 맥락 반영·출처 일치 여부 확인. 예시 질문:
+3. **답변 품질**: 관계 중심 질문으로 검색 → 답변에 그래프 맥락 반영·출처 일치 여부 확인. 그래프를 보려면 아래처럼 용어를 영어로 쓰세요. 예시 질문:
    - Taproot and SegWit relationship
    - What is SegWit
    - Bitcoin mining and proof-of-work
@@ -59,4 +59,4 @@ BACKLOG 6.7: “엔티티 추출 품질 검증, 관계 질문 답변 품질 검�
 ---
 
 ## 5. 결론
-Phase 6 항목 6.1~6.6은 명세 및 BACKLOG 기준으로 구현 완료 상태. 6.7 검증만 인제스트 후 수동/반자동으로 수행하면 Phase 6을 종료할 수 있음.
+Phase 6 항목 6.1~6.7 모두 완료. 6.7 검증은 담당자 수동 확인 완료. Phase 6 종료.
