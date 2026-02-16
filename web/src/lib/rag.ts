@@ -39,7 +39,7 @@ function buildContextBlock(chunks: SearchChunkResult[], diagramMap: Map<number, 
 /**
  * 검색 청크와 다이어그램으로 출처 목록을 만듭니다.
  */
-export function buildSourceRefs(
+function buildSourceRefs(
   chunks: SearchChunkResult[],
   diagramMap: Map<number, DiagramRef[]>,
   maxExcerptLen = 200

@@ -54,7 +54,7 @@ function normalizeTokenForMatch(token: string): string {
  * 쿼리 단어를 2-gram, 3-gram 조합으로 엔티티 이름과 비교.
  * 한글 조사를 제거해 "Taproot와 SegWit의" 같은 한영 혼용 질문에서도 영어 엔티티가 매칭되도록 함.
  */
-export async function extractQueryEntities(query: string): Promise<GraphEntity[]> {
+async function extractQueryEntities(query: string): Promise<GraphEntity[]> {
   const rawWords = query
     .replace(/[?!.,;:'"()]/g, " ")
     .split(/\s+/)
@@ -98,7 +98,7 @@ export async function extractQueryEntities(query: string): Promise<GraphEntity[]
 /**
  * 엔티티 ID 목록에서 1~2홉 관계 탐색
  */
-export async function traverseRelations(
+async function traverseRelations(
   entityIds: number[],
   hops: number = 1
 ): Promise<{ relations: GraphRelation[]; expandedEntityIds: number[] }> {
@@ -169,7 +169,7 @@ export async function traverseRelations(
 /**
  * 엔티티 ID 목록에 연결된 청크 ID 조회
  */
-export async function getChunkIdsForEntities(entityIds: number[]): Promise<number[]> {
+async function getChunkIdsForEntities(entityIds: number[]): Promise<number[]> {
   if (entityIds.length === 0) return [];
 
   const rows = await db

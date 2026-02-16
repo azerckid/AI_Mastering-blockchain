@@ -54,7 +54,7 @@ async function getChapterChunks(chapterId: number): Promise<string> {
  * 챕터 ID로 LLM이 해당 챕터 내용을 바탕으로 퀴즈를 새로 생성합니다.
  * DB의 quizzes 테이블은 사용하지 않습니다.
  */
-export async function generateQuizForChapter(
+async function generateQuizForChapter(
   chapterId: number,
   count: number
 ): Promise<GenerateQuizResult> {
